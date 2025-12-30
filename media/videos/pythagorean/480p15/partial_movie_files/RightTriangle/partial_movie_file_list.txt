@@ -1,0 +1,3 @@
+# This file is used internally by FFMPEG.
+file 'file:/Users/kmqq/Documents/my-manim/media/videos/pythagorean/480p15/partial_movie_files/RightTriangle/1584795214_2269256100_223132457.mp4'
+file 'file:/Users/kmqq/Documents/my-manim/media/videos/pythagorean/480p15/partial_movie_files/RightTriangle/4072820271_2480778106_716382683.mp4'
