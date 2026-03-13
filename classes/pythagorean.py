@@ -40,8 +40,6 @@ class PythagoreanTheorem(Scene):
         # dot = Dot(point=ORIGIN)
         # self.add(dot)
 
-        subtitle = Text("聪明的你随手画了个直角三角形", font_size=18).to_edge(DOWN)
-
         # ========== 画直角三角形 ==========
         # 创建直角三角形，直角在左下角
         x, y = 2, 1.5  # 两条直角边长度
@@ -53,7 +51,7 @@ class PythagoreanTheorem(Scene):
 
         triangle = Polygon(P1, P2, P3, color=BLUE, fill_opacity=0.3, stroke_width=3)
         triangle.move_to(ORIGIN)  # 将三角形的几何中心移到屏幕中心
-        self.play(DrawBorderThenFill(triangle), FadeIn(subtitle))
+        self.play(DrawBorderThenFill(triangle))
 
         # ========== 依次高亮三条边并标注 ==========
         # 获取三角形移动后的顶点位置
@@ -76,17 +74,13 @@ class PythagoreanTheorem(Scene):
             triangle.copy().set_stroke(width=4, color=WHITE).set_fill(opacity=0)
         )
 
-        new_subtitle = Text("并标记三条边为 a、b、c", font_size=18).to_edge(DOWN)
         # 同时执行：三角形闪光 + 三个标签淡入
         self.play(
             ShowPassingFlash(flash_triangle, time_width=0.3, run_time=1),
             FadeIn(label_a),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
         )
         self.play(FadeIn(label_b))
         self.play(FadeIn(label_c))
-        subtitle = new_subtitle  # 更新当前字幕
 
         self.wait()
 
@@ -101,15 +95,11 @@ class PythagoreanTheorem(Scene):
         # 三角形宽度约为 a (2)，间距为 b (1.5)
         shift_distance = x / 2 + y / 2
 
-        new_subtitle = Text("然后复制三个一模一样的三角形", font_size=18).to_edge(DOWN)
         # 原三角形向左移，新三角形向右移，使中心在两者之间
         self.play(
             triangle_with_labels.animate.shift(LEFT * shift_distance),
             triangle_2.animate.shift(RIGHT * shift_distance),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
         )
-        subtitle = new_subtitle  # 更新当前字幕
 
         # ========== 复制下方的两个三角形 ==========
         # 复制左右两个三角形
@@ -145,20 +135,14 @@ class PythagoreanTheorem(Scene):
         target_2 = self.create_triangle_at_corner(corner_tr, x, y, 2)  # 右上，180度
         target_1 = self.create_triangle_at_corner(corner_tl, x, y, 3)  # 左上，-90度
 
-        new_subtitle = Text(
-            "此时机智的你发现只要旋转一下, 就可以合体成一个大正方形", font_size=18
-        ).to_edge(DOWN)
         # 使用 Transform 执行变换
         self.play(
             Transform(triangle_3, target_3),
             Transform(triangle_4, target_4),
             Transform(triangle_2, target_2),
             Transform(triangle_with_labels, target_1),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
             run_time=2,
         )
-        subtitle = new_subtitle  # 更新当前字幕
 
         self.wait()
 
@@ -188,18 +172,12 @@ class PythagoreanTheorem(Scene):
         label_right = MathTex("a", "+", "b", font_size=36).move_to(right_pos)
         label_top = MathTex("a", "+", "b", font_size=36).move_to(top_pos)
 
-        new_subtitle = Text(
-            "你定睛一看：大正方形边长正好是 a + b", font_size=18
-        ).to_edge(DOWN)
         # 淡出旧标签，淡入新标签
         self.play(
             FadeOut(all_labels),
             FadeIn(label_left, label_bottom, label_right, label_top),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
             run_time=1.5,
         )
-        subtitle = new_subtitle
 
         # 显式设置所有标签的透明度为0，确保在后续动画中保持隐藏
         for label in all_labels:
@@ -232,15 +210,11 @@ class PythagoreanTheorem(Scene):
         # 缩放比例
         scale_factor = 0.8
 
-        new_subtitle = Text("面积嘛，自然是 (a + b)²", font_size=18).to_edge(DOWN)
         # 缩小并移动原图形到右侧
         self.play(
             scale_big_square.animate.scale(scale_factor).move_to(right_position),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
             run_time=1.5,
         )
-        subtitle = new_subtitle
 
         # 在左上角显示面积公式
         # 左侧位置：屏幕左上角
@@ -284,23 +258,14 @@ class PythagoreanTheorem(Scene):
             small_square.get_center()
         )
 
-        new_subtitle = Text(
-            "不过重点来了——中间居然空出了一块“神秘区域”", font_size=18
-        ).to_edge(DOWN)
         # 显示小正方形，同时隐藏 c 标签，显示 c² 标签
         self.play(
             DrawBorderThenFill(small_square, run_time=3),
             FadeOut(c_labels),
             FadeIn(c_squared_label),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle, run_time=1.0),
             run_time=2,
         )
-        subtitle = new_subtitle
 
-        new_subtitle = Text(
-            "是一个小正方形，边长刚好是 c，面积就是 c²”", font_size=18
-        ).to_edge(DOWN)
 
         small_square_copy = small_square.copy()
         ss_equals_sign = equals_sign.copy()
@@ -314,11 +279,8 @@ class PythagoreanTheorem(Scene):
         self.play(ss_equals_sign.animate.next_to(small_square_copy, RIGHT, buff=0.3))
         self.play(
             Write(small_square_area.next_to(ss_equals_sign, RIGHT, buff=0.3)),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle, run_time=1.0),
             run_time=1.0,
         )
-        subtitle = new_subtitle
 
         small_square_area_formula = VGroup(
             small_square_copy, ss_equals_sign, small_square_area
@@ -328,25 +290,11 @@ class PythagoreanTheorem(Scene):
 
         # ========== 第二个公式 ==========
 
-        new_subtitle = Text("机智的你眉头一皱，发现事情并不简单", font_size=18).to_edge(
-            DOWN
-        )
-        self.play(
-            FadeOut(subtitle),
-            FadeIn(new_subtitle, run_time=1.0),
-            run_time=1.0,
-        )
-        subtitle = new_subtitle
-
         self.play(
             first_formula.animate.shift(UP * 0.5),
             small_square_area_formula.animate.shift(UP * 0.5),
             run_time=0.5,
         )
-
-        new_subtitle = Text(
-            "大正方形的面积 = 四个直角三角形的面积 + 小正方形的面积", font_size=18
-        ).to_edge(DOWN)
 
         second_square_copy = square_copy.copy()
         second_equals_sign = equals_sign.copy()
@@ -363,8 +311,6 @@ class PythagoreanTheorem(Scene):
         self.play(
             FadeIn(second_square_copy),
             FadeIn(second_equals_sign),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle, run_time=1.0),
             run_time=0.5,
         )
 
@@ -395,13 +341,7 @@ class PythagoreanTheorem(Scene):
             run_time=0.8,
         )
 
-        subtitle = new_subtitle
         self.wait()
-
-        # ========== 第三个公式：单个三角形面积 ==========
-        new_subtitle = Text("一个三角形面积是 ½ × a × b", font_size=18).to_edge(DOWN)
-
-        # 将前两个公式组合并上移
         second_formula = VGroup(
             second_square_copy,
             second_equals_sign,
@@ -415,11 +355,8 @@ class PythagoreanTheorem(Scene):
             first_formula.animate.shift(UP * 0.5),
             small_square_area_formula.animate.shift(UP * 0.5),
             second_formula.animate.shift(UP * 0.5),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
             run_time=0.8,
         )
-        subtitle = new_subtitle
 
         # 复制一个三角形并创建第三个公式
         third_triangle = triangle_copy.copy()
@@ -444,7 +381,6 @@ class PythagoreanTheorem(Scene):
         self.wait()
 
         # ========== 在第三个公式两侧添加"乘以4" ==========
-        new_subtitle = Text("四个就是 2ab", font_size=18).to_edge(DOWN)
 
         # 在三角形右侧添加 × 4
         times_four_left = MathTex("\\times", "4", font_size=32).next_to(
@@ -465,11 +401,8 @@ class PythagoreanTheorem(Scene):
             third_equals_sign.animate.next_to(times_four_left, RIGHT, buff=0.3),
             triangle_area.animate.next_to(third_equals_sign, RIGHT, buff=0.3),
             FadeIn(times_four_right),
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
             run_time=0.8,
         )
-        subtitle = new_subtitle
 
         # 高亮约分并转换为 2ab
         # 创建新的简化公式 2ab（包含两侧的 4）
@@ -497,16 +430,6 @@ class PythagoreanTheorem(Scene):
         self.wait()
 
         # ========== 组合最终公式：(a+b)² = c² + 2ab ==========
-        new_subtitle = Text(
-            "于是一个等式浮现在你的脑海中：(a + b)² = c² + 2ab", font_size=18
-        ).to_edge(DOWN)
-
-        self.play(
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
-            run_time=0.5,
-        )
-        subtitle = new_subtitle
 
         # 创建最终公式的各个部分
         final_left = area_formula.copy()
@@ -587,17 +510,6 @@ class PythagoreanTheorem(Scene):
         second_right_plus.next_to(second_right_c_squared, RIGHT, buff=0.2)
         second_right_2ab.next_to(second_right_plus, RIGHT, buff=0.2)
 
-        new_subtitle = Text(
-            "聪明的你迅速将左边展开得到：a² + 2ab + b² = c² + 2ab", font_size=18
-        ).to_edge(DOWN)
-
-        self.play(
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
-            run_time=0.5,
-        )
-        subtitle = new_subtitle
-
         # 依次显示第二行公式
         self.play(
             Write(second_left_a_squared),
@@ -635,14 +547,6 @@ class PythagoreanTheorem(Scene):
         self.wait()
 
         # ========== 两边同时减去 2ab ==========
-        new_subtitle = Text("然后两边同时减去 2ab", font_size=18).to_edge(DOWN)
-
-        self.play(
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
-            run_time=0.5,
-        )
-        subtitle = new_subtitle
 
         self.play(
             second_left_a_squared.animate.shift(LEFT * 1),
@@ -729,14 +633,6 @@ class PythagoreanTheorem(Scene):
             second_left_b_squared.animate.shift(RIGHT * 2.1),
         )
 
-        new_subtitle = Text("噔噔！勾股定理闪亮登场！", font_size=18).to_edge(DOWN)
-        self.play(
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
-            run_time=1,
-        )
-        subtitle = new_subtitle
-
         pythagorean_formula = VGroup(
             second_left_a_squared,
             second_left_plus1,
@@ -758,12 +654,4 @@ class PythagoreanTheorem(Scene):
         )
         self.play(Flash(pythagorean_formula))
         
-        new_subtitle = Text("恭喜你，只用几个三角形和一点想象力证明了勾股定理", font_size=18).to_edge(DOWN)
-        self.play(
-            FadeOut(subtitle),
-            FadeIn(new_subtitle),
-            run_time=1,
-        )
-        subtitle = new_subtitle
-
         self.wait(3)
