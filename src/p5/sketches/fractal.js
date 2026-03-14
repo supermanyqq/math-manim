@@ -9,21 +9,24 @@
  *   - Click to reset
  */
 export function fractalSketch(p) {
-  const LEN_RATIO  = 0.8
-  const HALF_ANGLE = Math.PI / 12  // 15 degrees = 30/2
-  const MIN_LEN    = 10
+  let LEN_RATIO_R = 0.8   // right branch length ratio
+  let LEN_RATIO_L = 0.8   // left branch length ratio
+  let ANGLE_R     = Math.PI / 12  // right branch angle (+), default 15°
+  let ANGLE_L     = Math.PI / 12  // left branch angle (-), default 15°
+  const MIN_LEN   = 10
 
-  const FPS         = 20
+  const FPS          = 20
   const TOTAL_FRAMES = FPS * 5   // 5-second total animation
   let GROW_FRAMES  = 7           // frames per depth level, computed in setup
-  let FLASH_FRAMES = 5           // new-branch highlight duration, computed in setup
 
-  let startLen   = 100
-  let fullDepth  = 14
-  let maxDepth   = 1
-  let growTimer  = 0
-  let flashTimer = 0
-  let windTime   = 0
+  let startLen    = 100
+  let fullDepth   = 14
+  let maxDepth    = 0    // fully-grown levels; frontier = maxDepth+1
+  let growProgress = 0  // 0→1: how far the current frontier level has grown
+  let windTime    = 0
+  let cachedOffsetY = 2.5   // rootY = h/2 + cachedOffsetY * startLen
+  let cachedXHalf   = 2.74  // max half-width of tree / startLen
+  let cachedYSpan   = 5.0   // total height span of tree / startLen
 
   const leaves = []
 
@@ -59,58 +62,87 @@ export function fractalSketch(p) {
     isDead() { return this.life <= 0 || this.y > p.height + 20 }
   }
 
-  // (x, y): branch base in canvas coords
-  // len   : branch length
-  // angle : direction in radians (0 = straight up, clockwise positive)
-  // depth : remaining levels to expand
-  function branch(x, y, len, angle, depth) {
-    const tipX = x + Math.sin(angle) * len
-    const tipY = y - Math.cos(angle) * len
+  // Walk the full tree (unit startLen) to compute spatial bounding box.
+  // len < 0.02 cutoff is efficient for all ratio/angle combos (proved convergent).
+  function computeBounds() {
+    let xMin = 0, xMax = 0, yMin = 0, yMax = 0
+    function walk(px, py, angle, len) {
+      if (len < 0.02) return
+      const tx = px + Math.sin(angle) * len
+      const ty = py - Math.cos(angle) * len
+      if (tx < xMin) xMin = tx
+      if (tx > xMax) xMax = tx
+      if (ty < yMin) yMin = ty
+      if (ty > yMax) yMax = ty
+      walk(tx, ty, angle + ANGLE_R, len * LEN_RATIO_R)
+      walk(tx, ty, angle - ANGLE_L, len * LEN_RATIO_L)
+    }
+    walk(0, 0, 0, 1)
+    cachedOffsetY = -(yMin + yMax) / 2
+    cachedXHalf   = Math.max(Math.abs(xMin), Math.abs(xMax))
+    cachedYSpan   = yMax - yMin
+  }
 
-    // Leaf tip
+  // ease-out curve: fast start, gently decelerates
+  function easeOut(t) { return 1 - Math.pow(1 - t, 2.5) }
+
+  // (x, y) : branch root in canvas space
+  // len    : full length of this branch
+  // angle  : direction (0 = straight up, clockwise +)
+  // depth  : levels remaining (1 = frontier that is currently growing)
+  function branch(x, y, len, angle, depth) {
+    // Is this the actively-growing frontier level?
+    const isFrontier = (depth === 1) && (maxDepth < fullDepth)
+    const prog       = isFrontier ? easeOut(growProgress) : 1.0
+
+    // Current tip (may be partial while growing)
+    const ex = x + Math.sin(angle) * len * prog
+    const ey = y - Math.cos(angle) * len * prog
+
+    // ── Terminal leaf node ──────────────────────────────
     if (depth <= 0 || len < MIN_LEN) {
       p.noStroke()
-      if (flashTimer > 0) {
-        const t = flashTimer / FLASH_FRAMES
-        p.fill(p.lerp(120, 255, t), p.lerp(150, 230, t), 30, 220)
-      } else {
-        p.fill(110, 150, 30, 190)
-      }
+      // fade in with growProgress so leaves don't pop in abruptly
+      const leafAlpha = isFrontier ? easeOut(growProgress) * 190 : 190
+      p.fill(110, 150, 30, leafAlpha)
       p.push()
-      p.translate(tipX, tipY)
+      p.translate(ex, ey)
       p.rotate(angle)
       p.ellipse(0, 0, 7, 9)
       p.pop()
       if (maxDepth >= fullDepth && leaves.length < 500 && p.random(1) < 0.008) {
-        leaves.push(new Leaf(tipX, tipY))
+        leaves.push(new Leaf(ex, ey))
       }
       return
     }
 
-    // Branch styling
-    const ratio = len / startLen
-    const sw    = Math.max(0.5, ratio * 13)
-    const br    = 80 + ratio * 90
-    const al    = 120 + ratio * 135
-
-    if (depth === 1 && flashTimer > 0) {
-      const t = flashTimer / FLASH_FRAMES
-      p.stroke(
-        p.lerp(br + 40, 255, t),
-        p.lerp(br,      220, t),
-        p.lerp(br * 0.35, 80, t),
-        255
-      )
-      p.strokeWeight(sw * (1 + t * 0.6))
-    } else {
+    // ── Draw branch line ────────────────────────────────
+    if (prog > 0.004) {
+      const ratio = len / startLen
+      const sw    = Math.max(0.5, ratio * 13)
+      const br    = 80 + ratio * 90
+      const al    = (120 + ratio * 135) * (isFrontier ? Math.max(0.25, prog) : 1)
       p.stroke(br + 40, br, br * 0.35, al)
       p.strokeWeight(sw)
+      p.line(x, y, ex, ey)
     }
-    p.line(x, y, tipX, tipY)
 
-    const childLen = len * LEN_RATIO
-    branch(tipX, tipY, childLen, angle + HALF_ANGLE, depth - 1)
-    branch(tipX, tipY, childLen, angle - HALF_ANGLE, depth - 1)
+    // ── Frontier: glowing tip, no recursion ─────────────
+    if (isFrontier) {
+      if (prog > 0.01) {
+        const dotR = p.lerp(9, 3, prog)
+        p.noStroke()
+        p.fill(80, 220, 80, 70 * (1 - prog * 0.5))   // outer halo (green)
+        p.ellipse(ex, ey, dotR * 2.8)
+        p.fill(160, 255, 100, 220)                    // bright core (green)
+        p.ellipse(ex, ey, dotR)
+      }
+      return   // children appear only after this level is fully grown
+    }
+
+    // ── Recurse into children ───────────────────────────
+    branch(ex, ey, len * LEN_RATIO_R, angle + ANGLE_R, depth - 1)
+    branch(ex, ey, len * LEN_RATIO_L, angle - ANGLE_L, depth - 1)
   }
 
   function canvasSize() {
@@ -124,20 +156,41 @@ export function fractalSketch(p) {
   // Max half-width of tree  ≈ L0 × 2.74  (geometric series, angle=15°, ratio=0.8)
   // Max height of tree      ≈ L0 × 5.0   (geometric series, straight-up path)
   function calcStartLen() {
-    const byWidth  = p.width  * 0.44 / 2.74   // 88% of canvas width total
-    const byHeight = p.height * 0.80 / 5.0    // 80% of canvas height
+    const byWidth  = p.width  * 0.44 / Math.max(cachedXHalf, 0.01)
+    const byHeight = p.height * 0.80 / Math.max(cachedYSpan,  0.01)
     return Math.min(byWidth, byHeight)
+  }
+
+  // Public API: called from outside to change the angle preset
+  p.setAngle = (preset) => {
+    if (preset === '30+15') {
+      ANGLE_R     = 15 * Math.PI / 180
+      ANGLE_L     = 30 * Math.PI / 180
+      LEN_RATIO_R = 0.9
+      LEN_RATIO_L = 0.6
+    } else {
+      const half  = (Number(preset) / 2) * Math.PI / 180
+      ANGLE_R     = half
+      ANGLE_L     = half
+      LEN_RATIO_R = 0.8
+      LEN_RATIO_L = 0.8
+    }
+    maxDepth     = 0
+    growProgress = 0
+    leaves.length = 0
+    computeBounds()
   }
 
   p.setup = () => {
     const { w, h } = canvasSize()
     p.createCanvas(w, h)
     p.frameRate(FPS)
+    computeBounds()
     startLen     = calcStartLen()
-    fullDepth    = Math.ceil(Math.log(startLen / MIN_LEN) / Math.log(1 / LEN_RATIO))
+    fullDepth    = Math.ceil(Math.log(startLen / MIN_LEN) / Math.log(1 / Math.max(LEN_RATIO_R, LEN_RATIO_L)))
     GROW_FRAMES  = Math.max(2, Math.floor(TOTAL_FRAMES / fullDepth))
-    FLASH_FRAMES = Math.max(2, GROW_FRAMES - 2)
-    maxDepth     = 1
+    maxDepth     = 0
+    growProgress = 0
   }
 
   p.draw = () => {
@@ -145,20 +198,24 @@ export function fractalSketch(p) {
     windTime += 0.012
     startLen = calcStartLen()
 
+    // Advance frontier growth
     if (maxDepth < fullDepth) {
-      if (++growTimer >= GROW_FRAMES) {
-        growTimer  = 0
+      growProgress += 1 / GROW_FRAMES
+      if (growProgress >= 1) {
+        growProgress = 0
         maxDepth++
-        flashTimer = FLASH_FRAMES
       }
     }
-    if (flashTimer > 0) flashTimer--
 
-    const sway = Math.sin(windTime * 0.7) * 0.04
+    // Sway amplitude scales down as angle grows: large angles (e.g. 180°) are
+    // visually symmetric and any tilt looks wrong, so reduce towards 0.
+    const maxSway = 0.04 * Math.max(0, 1 - Math.max(ANGLE_R, ANGLE_L) / (Math.PI / 2))
+    const sway = Math.sin(windTime * 0.7) * maxSway
 
-    // root Y = canvas center + half of total tree height (~5×L0) → tree centered vertically
-    const rootY = p.height * 0.5 + startLen * 2.5
-    branch(p.width / 2, rootY, startLen, sway, maxDepth)
+    // rootY: vertically centers the tree bounding box in the canvas
+    const rootY = p.height * 0.5 + cachedOffsetY * startLen
+    // maxDepth+1 so depth=1 is always the current growing frontier
+    branch(p.width / 2, rootY, startLen, sway, maxDepth + 1)
 
     for (let i = leaves.length - 1; i >= 0; i--) {
       leaves[i].update()
@@ -168,9 +225,8 @@ export function fractalSketch(p) {
   }
 
   p.mousePressed = () => {
-    maxDepth   = 1
-    growTimer  = 0
-    flashTimer = 0
+    maxDepth     = 0
+    growProgress = 0
     leaves.length = 0
   }
 
@@ -178,8 +234,7 @@ export function fractalSketch(p) {
     const { w, h } = canvasSize()
     p.resizeCanvas(w, h)
     startLen     = calcStartLen()
-    fullDepth    = Math.ceil(Math.log(startLen / MIN_LEN) / Math.log(1 / LEN_RATIO))
+    fullDepth    = Math.ceil(Math.log(startLen / MIN_LEN) / Math.log(1 / Math.max(LEN_RATIO_R, LEN_RATIO_L)))
     GROW_FRAMES  = Math.max(2, Math.floor(TOTAL_FRAMES / fullDepth))
-    FLASH_FRAMES = Math.max(2, GROW_FRAMES - 2)
   }
 }

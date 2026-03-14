@@ -11,6 +11,7 @@
     <header class="demo-header">
       <a href="../../index.html" class="demo-header__back">← 返回首页</a>
       <span class="demo-header__title">p5.js 动画演示</span>
+      <button class="record-btn" id="record-btn">⏺ 录制视频</button>
       <span class="demo-header__badge demo-header__badge--p5">p5.js</span>
     </header>
 
@@ -21,6 +22,15 @@
         <button class="sketch-btn" data-sketch="lissajous">〰️ 利萨如曲线</button>
         <button class="sketch-btn" data-sketch="particles">✨ 粒子系统</button>
         <button class="sketch-btn" data-sketch="fractal">🌿 分形树</button>
+
+        <div class="sketch-list__label fractal-options" style="margin-top:1rem;display:none">同级夹角</div>
+        <div class="angle-btns fractal-options" style="display:none">
+          <button class="angle-btn active" data-angle="30">30°</button>
+          <button class="angle-btn" data-angle="30+15">30+15°</button>
+          <button class="angle-btn" data-angle="60">60°</button>
+          <button class="angle-btn" data-angle="90">90°</button>
+          <button class="angle-btn" data-angle="180">180°</button>
+        </div>
       </nav>
 
       <div class="canvas-container" id="canvas-container"></div>
