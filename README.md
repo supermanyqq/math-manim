@@ -1,44 +1,69 @@
-# My Manim Scenes
+# Creative Animations — p5.js & three.js
 
-项目包含两个示例场景：
-- 勾股定理动画：`PythagoreanTheorem`（在 `classes/pythagorean.py`）
-- 圆圈示例：`CreateCircle`（在 `main.py`）
+使用 **p5.js** 和 **three.js** 制作的交互式动画与可视化演示项目。
 
-## 快速运行
+## 项目结构
 
-1. 激活虚拟环境（如已配置）：
-
-```bash
-source .venv/bin/activate
+```
+├── index.html              # 主页入口
+├── vite.config.js          # Vite 构建配置
+├── package.json
+├── styles/
+│   └── main.css            # 全局样式
+├── src/
+│   ├── p5/
+│   │   ├── index.html      # p5.js 演示页
+│   │   └── sketches/
+│   │       ├── main.js     # Sketch 加载器
+│   │       ├── wave.js     # 正弦波叠加动画
+│   │       ├── lissajous.js# 利萨如曲线
+│   │       ├── particles.js# 粒子系统
+│   │       └── fractal.js  # 递归分形树
+│   └── three/
+│       ├── index.html      # three.js 演示页
+│       └── scenes/
+│           ├── main.js     # Scene 加载器
+│           ├── geometry.js # 3D 几何体变换
+│           ├── particles.js# 粒子星空
+│           └── torus.js    # 超曲面流动效果
+└── public/
+    └── assets/             # 静态资源
 ```
 
-2. 运行勾股定理场景（低清预览）：
+## 快速开始
 
 ```bash
-manim -pql classes/pythagorean.py PythagoreanTheorem
+# 安装依赖
+npm install
+
+# 启动开发服务器（自动打开浏览器）
+npm run dev
+
+# 构建生产版本
+npm run build
 ```
 
-3. 高清渲染：
+## 演示内容
 
-```bash
-manim -pqh classes/pythagorean.py PythagoreanTheorem
-# 或自定义分辨率：
-manim -p -r 1920,1080 classes/pythagorean.py PythagoreanTheorem
-```
+### 🎨 p5.js 动画
 
-4. 运行圆圈示例：
+| 演示 | 说明 |
+|------|------|
+| **正弦波叠加** | 多条正弦波以不同频率、振幅叠加，展示波的干涉 |
+| **利萨如曲线** | 6 种频率比的利萨如图形，实时旋转相位 |
+| **粒子系统** | 400 颗粒子受鼠标引力/斥力影响运动 |
+| **递归分形树** | 9 层递归分形树，带风力扰动和落叶效果 |
 
-```bash
-manim -pql main.py CreateCircle
-```
+### 🌐 three.js 动画
 
-## 输出位置
-- 视频：`media/videos/pythagorean/...`（按分辨率分类，如 `480p15`、`1080p60`）
-- 图片封面：`media/images/pythagorean`、`media/images/main`
+| 演示 | 说明 |
+|------|------|
+| **几何体变换** | 3 个金属质感 3D 几何体在彩色灯光下旋转，支持鼠标拖拽 |
+| **粒子星空** | 12,000 颗彩色星粒子构成的宇宙场景，鼠标控制视差 |
+| **超曲面流** | Torus Knot 结合顶点扰动模拟熔岩流动效果 |
 
-## 常用参数说明
-- `-p`：渲染后自动打开预览
-- `-ql`/`-qm`/`-qh`：低/中/高质量预设
-- `-r WIDTH,HEIGHT`：自定义分辨率（如 `-r 1920,1080`）
+## 技术栈
 
-若本机尚未安装 Manim 社区版或 LaTeX/TeX，按官方文档先完成安装与配置。
+- **[p5.js](https://p5js.org/)** v1.11 — 2D 创意编程库
+- **[three.js](https://threejs.org/)** v0.172 — WebGL 3D 图形库
+- **[Vite](https://vitejs.dev/)** v6 — 极速前端构建工具

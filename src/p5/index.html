@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>p5.js 动画演示</title>
+  <link rel="stylesheet" href="../../styles/main.css" />
+</head>
+<body>
+  <div class="demo-page">
+    <header class="demo-header">
+      <a href="../../index.html" class="demo-header__back">← 返回首页</a>
+      <span class="demo-header__title">p5.js 动画演示</span>
+      <span class="demo-header__badge demo-header__badge--p5">p5.js</span>
+    </header>
+
+    <div class="demo-content">
+      <nav class="sketch-list">
+        <div class="sketch-list__label">选择演示</div>
+        <button class="sketch-btn active" data-sketch="wave">🌊 正弦波叠加</button>
+        <button class="sketch-btn" data-sketch="lissajous">〰️ 利萨如曲线</button>
+        <button class="sketch-btn" data-sketch="particles">✨ 粒子系统</button>
+        <button class="sketch-btn" data-sketch="fractal">🌿 分形树</button>
+      </nav>
+
+      <div class="canvas-container" id="canvas-container"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./sketches/main.js"></script>
+</body>
+</html>

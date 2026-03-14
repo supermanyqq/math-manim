@@ -1,4 +1,0 @@
-# This file is used internally by FFMPEG.
-file 'file:/Users/kmqq/Documents/my-manim/media/videos/pythagorean/480p15/partial_movie_files/TwoTransforms/1584795214_3201849554_3686022736.mp4'
-file 'file:/Users/kmqq/Documents/my-manim/media/videos/pythagorean/480p15/partial_movie_files/TwoTransforms/4072820271_3201849554_1610109594.mp4'
-file 'file:/Users/kmqq/Documents/my-manim/media/videos/pythagorean/480p15/partial_movie_files/TwoTransforms/4072820271_3201849554_4168937924.mp4'

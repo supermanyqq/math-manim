@@ -1,0 +1,18 @@
+{
+  "name": "p5-three-animations",
+  "version": "1.0.0",
+  "description": "Creative animations using p5.js and three.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "p5": "^1.11.2",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.2"
+  }
+}

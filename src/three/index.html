@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>three.js 动画演示</title>
+  <link rel="stylesheet" href="../../styles/main.css" />
+  <style>
+    /* three.js 全屏 canvas */
+    .canvas-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-page">
+    <header class="demo-header">
+      <a href="../../index.html" class="demo-header__back">← 返回首页</a>
+      <span class="demo-header__title">three.js 动画演示</span>
+      <span class="demo-header__badge">three.js</span>
+    </header>
+
+    <div class="demo-content">
+      <nav class="sketch-list">
+        <div class="sketch-list__label">选择场景</div>
+        <button class="sketch-btn active" data-scene="geometry">🔷 几何体变换</button>
+        <button class="sketch-btn" data-scene="particles">🌌 粒子星空</button>
+        <button class="sketch-btn" data-scene="torus">🍩 超曲面流</button>
+      </nav>
+
+      <div class="canvas-container" id="canvas-container"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./scenes/main.js"></script>
+</body>
+</html>
